@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>harness</title></head>
+<body>
+<iframe id="f" src="fixture.html" style="width:1200px;height:800px"></iframe>
+<pre id="out">pending</pre>
+<script>
+// Smoke-тест content-скриптов без расширения: chrome.* заглушены, скрипты грузятся в iframe с fixture.
+const FILES = ['../lib/pure.js','../content/state.js','../content/panel-styles.js','../content/picker.js','../content/tree.js',
+  '../content/extract-html.js','../content/extract-css.js','../content/export.js','../content/panel.js'];
+const out = document.getElementById('out');
+const f = document.getElementById('f');
+f.addEventListener('load', async () => {
+  const w = f.contentWindow, d = f.contentDocument;
+  try {
+    w.chrome = { runtime: { lastError: null, sendMessage(msg, cb) {
+      if (msg.type === 'fetchCss') fetch(msg.url).then(r => r.text()).then(t => cb({ ok: true, result: t }), e => cb({ ok: false, error: String(e) }));
+      else if (msg.type === 'extractJs') fetch('out/js-result.json').then(r => r.json()).then(j => cb({ ok: true, result: j }), e => cb({ ok: false, error: 'run cdp-js.test.mjs first: ' + e }));
+      else cb({ ok: false, error: 'stub' });
+    } }, storage: { local: { get(k, cb) { cb({}); }, set() {} } } };
+    for (const src of FILES) {
+      await new Promise((res, rej) => { const s = d.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); d.head.appendChild(s); });
+    }
+    const EG = w.__EG__;
+    EG.picker.stop();
+    const card = d.getElementById('card-1');
+    EG.setSelections([card]);
+    EG.state.selections[0].excluded.add(card.querySelector('img'));
+    const results = {};
+    results.rules = await EG.exporter.run({ cssMode: 'rules', context: true, inherit: true, pretty: true });
+    results.rulesNoCtx = await EG.exporter.run({ cssMode: 'rules', context: false, inherit: true, pretty: true });
+    results.computed = await EG.exporter.run({ cssMode: 'computed', context: false, inherit: false, pretty: false });
+    // расширение границы до родителя + мультивыделение
+    EG.moveBoundary(EG.state.selections[0], d.getElementById('cards'));
+    EG.addSelection(d.querySelector('footer'));
+    results.parent = await EG.exporter.run({ cssMode: 'rules', context: true, inherit: true, pretty: true });
+    EG.removeSelection(d.querySelector('footer'));
+    EG.state.selections[0].excluded.clear();
+    await EG.exporter.extractJs(true);
+    results.js = await EG.exporter.run({ cssMode: 'rules', context: true, inherit: true, pretty: true });
+    const panelOk = !!EG.ui.shadow.querySelector('.eg-tree .eg-node');
+    out.textContent = JSON.stringify({ panelOk, nodes: EG.ui.shadow.querySelectorAll('.eg-node').length,
+      ...Object.fromEntries(Object.entries(results).map(([k, r]) => [k, { stats: r.stats, warnings: r.warnings, html: r.html, css: r.css, js: r.js, doc: k === 'js' ? r.doc : undefined }])) }, null, 1);
+  } catch (e) { out.textContent = 'ERROR ' + e.stack; }
+});
+</script>
+</body></html>

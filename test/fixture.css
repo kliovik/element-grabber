@@ -1,0 +1,18 @@
+:root { --accent: #e4572e; --radius: 12px; --pad: calc(var(--radius) + 4px); }
+@font-face { font-family: "Fixture Sans"; src: url("fonts/fixture.woff2") format("woff2"); }
+@font-face { font-family: "Unused Font"; src: url("fonts/unused.woff2"); }
+@keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+@keyframes unused-anim { from { opacity: 0; } to { opacity: 1; } }
+
+body { font-family: "Fixture Sans", Georgia, serif; color: #222; background: #fafafa; }
+.page .cards { display: flex; gap: 16px; }
+.card { border-radius: var(--radius); padding: var(--pad); background: #fff url("img/bg.png") no-repeat; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+.card:hover { box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+.card__title::before { content: "★ "; color: var(--accent); }
+.card__title { margin: 0 0 8px; font-size: 20px; }
+.btn { background: var(--accent); color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; animation: pulse 1s infinite alternate; }
+.btn:focus-visible { outline: 2px solid #000; }
+@media (max-width: 600px) { .page .cards { flex-direction: column; } .card { padding: 8px; } }
+@supports (display: grid) { .card__meta { display: grid; grid-template-columns: 1fr auto; } }
+.unrelated-block { color: red; }
+footer .copyright { font-size: 10px; }
