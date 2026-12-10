@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Element Grabber — превью</title>
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+<header>
+  <strong>Превью фрагмента</strong>
+  <label><input type="checkbox" id="scripts"> выполнять JS</label>
+  <label>ширина
+    <select id="width">
+      <option value="100%">100%</option>
+      <option value="1280px">1280</option>
+      <option value="1024px">1024</option>
+      <option value="768px">768</option>
+      <option value="375px">375</option>
+    </select>
+  </label>
+  <button id="download">Скачать .html</button>
+  <span id="info"></span>
+</header>
+<main><iframe id="frame" src="sandbox.html" title="Превью"></iframe></main>
+<script src="preview.js"></script>
+</body>
+</html>

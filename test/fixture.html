@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Element Grabber fixture</title>
+<link rel="stylesheet" href="fixture.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/normalize.css@8.0.1/normalize.css">
+<style>
+  .card .price { font-weight: 700; color: green; }
+  .card--featured { outline: 2px dashed var(--accent); }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+</head>
+<body class="theme-light">
+<div class="page">
+  <section class="cards" id="cards">
+    <article class="card card--featured" id="card-1">
+      <h2 class="card__title">Первая карточка</h2>
+      <p>Текст с <b>жирным</b> и <a href="/about">ссылкой</a>.</p>
+      <div class="card__meta"><span class="price">100 ₽</span><button class="btn" id="buy-1" onclick="console.log('inline')">Купить</button></div>
+      <img src="img/photo.png" srcset="img/photo.png 1x, img/photo@2x.png 2x" alt="">
+      <input class="qty" type="number" value="1">
+    </article>
+    <article class="card" id="card-2">
+      <h2 class="card__title">Вторая</h2>
+      <div class="card__meta"><span class="price">200 ₽</span><button class="btn js-buy">Купить</button></div>
+    </article>
+  </section>
+  <div class="unrelated-block">не относится</div>
+</div>
+<footer><span class="copyright">©</span></footer>
+<script>
+  document.getElementById('buy-1').addEventListener('click', function onBuy(e) {
+    e.target.textContent = 'В корзине';
+  });
+  const shared = e => e.currentTarget.classList.toggle('active');
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('mouseenter', shared));
+  document.addEventListener('click', e => {
+    if (e.target.closest('.js-buy')) alert('delegated');
+  });
+  if (window.jQuery) $('.qty').on('change.qty', function () { $(this).css('color', 'blue'); });
+</script>
+</body>
+</html>
